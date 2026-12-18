@@ -38,7 +38,8 @@ window.SITE_CONFIG = {
       { label: "Rap (cloud/emo)", playlist: "https://open.spotify.com/playlist/7EAI7qzHgKelGSQt6Iqyv5", accent: "#9d93c7" },
       { label: "Rock/Metal/Indie/Punk", playlist: "https://open.spotify.com/playlist/4utJp17dAY3NnzvM8mXj13", accent: "#c9674a" },
       { label: "HARDTEKK MIX", playlist: "https://open.spotify.com/playlist/6ccJlCna1ZPmhsElZgrmXn", accent: "#a3b36b" },
-      { label: "EDM House", playlist: "https://open.spotify.com/playlist/65Vpu7LntCJFohvTFdLfC9", accent: "#7fb3b0" }
+      { label: "EDM House", playlist: "https://open.spotify.com/playlist/65Vpu7LntCJFohvTFdLfC9", accent: "#7fb3b0" },
+      { label: "Dubstep", playlist: "https://open.spotify.com/playlist/7mv43mygwiuMwmcVyWIwTZ", accent: "#c98fa6" }
     ]
   },
 

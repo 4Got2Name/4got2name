@@ -58,6 +58,22 @@
     });
   }
 
+  function chevron(d) { // drawn arrow: the \u2039 \u203A characters come out tiny in some fonts
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "3.2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+    return svg;
+  }
+
   window.Site = {
     reduceMotion: reduce,
     get theme() { return theme; },
@@ -82,6 +98,49 @@
       p.className = "unset";
       p.textContent = text;
       el.replaceChildren(p);
+    },
+    // One control instead of a row of buttons: "<  label  >". The arrows cycle through the labels and wrap around at both ends.
+    // `start` is the index shown first (omit it for "nothing chosen yet": the placeholder is shown until an arrow is used).
+    picker(root, labels, onSelect, opts) {
+      const o = opts || {};
+      const n = labels.length;
+      const prev = document.createElement("button");
+      prev.type = "button";
+      prev.className = "pk-arrow";
+      prev.append(chevron("M15 5l-7 7 7 7"));
+      prev.setAttribute("aria-label", "Previous");
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "pk-arrow";
+      next.append(chevron("M9 5l7 7-7 7"));
+      next.setAttribute("aria-label", "Next");
+      const label = document.createElement("span");
+      label.className = "pk-label";
+      label.setAttribute("aria-live", "polite");
+      root.classList.add("picker");
+      root.replaceChildren(prev, label, next);
+      let index = -1;
+      function show(i) {
+        index = Lib.wrapIndex(i, n);
+        label.textContent = labels[index];
+        root.removeAttribute("data-empty");
+        onSelect(index);
+      }
+      prev.addEventListener("click", () => show(index < 0 ? n - 1 : index - 1));
+      next.addEventListener("click", () => show(index + 1));
+      root.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); prev.click(); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); next.click(); }
+      });
+      if (Number.isInteger(o.start)) {
+        index = Lib.wrapIndex(o.start, n);
+        label.textContent = labels[index];
+        if (o.fire) onSelect(index);
+      } else {
+        label.textContent = o.placeholder || "";
+        root.setAttribute("data-empty", "");
+      }
+      return { show, get index() { return index; } };
     },
     externalLink(href, text, cls) {
       const a = document.createElement("a");
@@ -326,7 +385,7 @@
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", "Loading");
     box.innerHTML =
-      '<div class="intro-card"><img src="assets/logo-main.png" alt="" width="110" height="110">' +
+      '<div class="intro-card"><img src="assets/logo-main.png?v=20261218b" alt="" width="110" height="110">' +
       "<p>Loading...</p>" +
       '<div class="bar"><i></i></div><button type="button">Skip</button></div>';
     document.body.append(box);

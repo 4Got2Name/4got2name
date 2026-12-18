@@ -96,9 +96,11 @@
     embed.href = board.url;
     embed.setAttribute("data-pin-do", "embedBoard");
     // The widget sizes itself to its container, so the panel gets an explicit width: the board width plus the panel padding.
-    const avail = Math.floor(box.parentElement.clientWidth - 24);
+    // +20: the widget draws its own scrollbar next to the pins, which is not part of the width we ask for.
+    const avail = Math.floor(box.parentElement.clientWidth - 44);
     const width = Math.max(200, Math.min(640, avail));
-    box.style.width = width + 24 + "px";
+    box.style.width = width + 44 + "px";
+    $("#boards").style.maxWidth = width + 44 + "px"; // the selector is exactly as wide as the board and sits centered above it
     embed.setAttribute("data-pin-board-width", String(width));
     embed.setAttribute("data-pin-scale-height", "320");
     embed.setAttribute("data-pin-scale-width", "80");
@@ -125,18 +127,7 @@
       Site.unset(box, "No Pinterest boards are connected yet (a link to a specific board is needed).");
       return;
     }
-    boards.forEach((b, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = b.label;
-      btn.setAttribute("aria-pressed", String(i === 0));
-      btn.addEventListener("click", () => {
-        boxes.querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o === btn)));
-        renderBoard(b);
-      });
-      boxes.append(btn);
-    });
-    renderBoard(boards[0]);
+    Site.picker(boxes, boards.map((b) => b.label), (i) => renderBoard(boards[i]), { start: 0, fire: true });
   }
 
   initGithub();

@@ -9,7 +9,6 @@
   const FALLBACK_ACCENT = "#d9a23a";
 
   const list = $("#channels");
-  const note = $("#ch-note");
   const player = $("#player");
   const screen = $("#static");
   let current = -1;
@@ -46,8 +45,6 @@
     const req = ++request;
     current = idx;
     Site.setAccent(ch.accent || FALLBACK_ACCENT);
-    list.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === idx)));
-    note.textContent = "Channel " + (idx + 1) + " · " + ch.label;
 
     await staticBurst(screen, 450);
     if (req !== request) return;
@@ -84,14 +81,5 @@
 
   if (!CHANNELS.length) { Site.unset(player, "No channels configured."); return; }
   Site.unset(player, "The screen is off. Flip a channel.");
-  CHANNELS.forEach((ch, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = String(i + 1) + " " + ch.label;
-    b.setAttribute("aria-pressed", "false");
-    b.addEventListener("click", () => setChannel(i));
-    list.append(b);
-  });
-  $("#ch-prev").addEventListener("click", () => setChannel(current < 0 ? CHANNELS.length - 1 : current - 1));
-  $("#ch-next").addEventListener("click", () => setChannel(current + 1));
+  Site.picker(list, CHANNELS.map((ch, i) => String(i + 1) + " " + ch.label), setChannel, { placeholder: "Flip a channel" });
 })();

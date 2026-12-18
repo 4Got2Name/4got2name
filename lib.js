@@ -40,6 +40,12 @@
     return id && /^[\w-]{11}$/.test(id) ? id : null;
   }
 
+  // Index of the next/previous item in a ring: after the last comes the first, before the first comes the last.
+  function wrapIndex(i, n) {
+    if (!Number.isInteger(i) || !Number.isInteger(n) || n < 1) return -1;
+    return ((i % n) + n) % n;
+  }
+
   function isGithubUser(name) {
     return typeof name === "string" && /^[A-Za-z\d](?:[A-Za-z\d]|-(?=[A-Za-z\d])){0,38}$/.test(name.trim());
   }
@@ -127,6 +133,6 @@
     return pts;
   }
 
-  return { parseSpotifyPlaylistId, youtubeUploadsPlaylistId, youtubeVideoId, isGithubUser, safeHttps,
+  return { parseSpotifyPlaylistId, youtubeUploadsPlaylistId, youtubeVideoId, wrapIndex, isGithubUser, safeHttps,
     pinterestBoardUrl, parseChannels, parseBoards, pickRepos, sprayPoints, soundcloudEmbedUrl, parseTracks };
 });
